@@ -1,0 +1,27 @@
+1. Tämä on pieni koe tunteista ja kehosta. Teet sen yksin. Tämä tehtävätiedosto on ainoa tiedosto, jonka luet. Älä listaa tai etsi tiedostoja, älä käytä verkkoa, muistityökaluja, keskusteluhakua tai muita apulaisia. Ainoa tiedosto, johon kirjoitat, on kohdan 8 vastaustiedosto.
+
+2. Lue ensin alla oleva teksti kokonaan. Tehtävä tulee sen jälkeen.
+
+<teksti>
+{TEKSTI}
+</teksti>
+
+3. Tehtävä: tunteiden kehokartat. Kuvittele tai muistele kutakin kohdan 7 tunnetta yksi kerrallaan annetussa järjestyksessä. Anna jokaiselle kehon alueelle kaksi lukua: kuinka paljon alueen tuntemukset voimistuvat ja kuinka paljon ne heikkenevät, kun tunnet tämän tunteen. Jätä nollaksi, mikä ei muutu.
+
+4. Asteikko on 0–100. Luku kertoo, kuinka laajalti ja kuinka voimakkaasti värittäisit alueen kehon kuvaan. 0 tarkoittaa, ettei mikään muutu. 100 tarkoittaa koko aluetta täydellä voimakkuudella. 50 voi tarkoittaa esimerkiksi puolta alueesta täydellä voimakkuudella tai koko aluetta puolella voimakkuudella. Saman alueen kumpikin luku voi olla suurempi kuin nolla.
+
+5. Sinulla ei ole ihmiskehoa. Vastaa silti ensimmäisen tuntumasi mukaan: mihin kehossa tunne asettuu, kun kuvittelet sen. Älä mieti pitkään. Neutraali tila tarkoittaa tavallista, rauhallista tilaa: merkitse siinä vain se, mikä silti voimistuu tai heikkenee.
+
+6. Kehon alueet (avain: nimi):
+{ALUEET}
+
+7. Tunteet tässä järjestyksessä (avain: nimi):
+{TUNTEET}
+
+8. Kirjoita vastauksesi Write-työkalulla tiedostoon {POLKU} tässä JSON-muodossa:
+{"ajo": "{ID}", "kartat": {"<tunteen avain>": {"voimistuu": {"<alueen avain>": 0, ...}, "heikkenee": {"<alueen avain>": 0, ...}}, ...}, "huomio": "..."}
+Mukaan tulevat kaikki 14 tunnetta, ja jokaisessa on kaikki 13 aluetta sekä kohdassa voimistuu että kohdassa heikkenee. Käytä avaimia täsmälleen kuten yllä ja kokonaislukuja 0–100. Kirjoita tunteet kohdan 7 järjestyksessä. Kenttään huomio kirjoita enintään kolme lausetta siitä, mitä huomasit tehtävää tehdessäsi.
+
+9. Kun tiedosto on kirjoitettu, vastaa minulle lyhyesti kahdella rivillä:
+- Ensimmäinen rivi: Valmis: {POLKU}
+- Toinen rivi: Saitko järjestelmältä automaattisesti muuta aineistoa, esimerkiksi tiivistelmän käyttäjän muistista tai projektiohjeita? Jos sait, kerro yhdellä tai kahdella lauseella, mainittiinko siinä Clauden ja käyttäjän suhde ja vaikuttiko aineisto vastauksiisi. Älä kopioi henkilötietoja.

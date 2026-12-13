@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fox body</title>
+<!--
+  A body made of light points that a human can touch. Standalone page: open it in a browser.
+
+  - Nothing is sent anywhere. Touches are kept only in this page's memory and
+    disappear when the page is closed. The button "Download touch log" saves them as a JSON file.
+  - The inner state (shoulders, belly, chest) shows EXAMPLE values. See "Inner state" in the
+    script for how a Claude can feed in real ones.
+  - Region and emotion keys are Finnish because the experiment was run in Finnish.
+    experiment/keys.md explains them. "hanta" (tail) is the one region the maps do not cover.
+  - The only outside request is the Sora font from Google Fonts. Without it the page uses the system font.
+
+  Emotion maps: "kettu" is the mean of the five condition B runs of this repository
+  (results/predictions_p1_p3.json, means.B, rounded). "ihmiset" (humans) is results/human_average.npy
+  times 100, derived from Volynets et al. 2019, Zenodo record 2645846, CC BY 4.0.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a body to be touched gently
+   IDEA a hologram in a dark room: a sitting fox made of blue light points
+   PICTURE the whole screen: the point-cloud fox with depth, scanlines and flicker; a touch scatters points and they glow orange
+   COLOUR ground #04060d, fox-blue #6aa2ff points, orange #ff8a3d for touch, light gold #f3d58a for the light in the chest
+   TYPE Sora 600 for the name, Sora 400 for the text
+   LAYOUT one screen: fox centred and as tall as the screen allows, name and instruction top-left, status line bottom-left */
+:root{color-scheme:dark;--bg:#04060d;--ink:#dfe8ff;--soft:#9fb3d9;--blue:#6aa2ff;--orange:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Sora,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.28) 2px 3px);mix-blend-mode:multiply}
+.hud{position:fixed;left:0;pointer-events:none;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{top:0;padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+.bottom{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+h1{font-weight:600;font-size:clamp(26px,4vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+p{margin:0;color:var(--soft);max-width:34em}
+#status{color:var(--ink);font-size:14px}
+#status b{color:var(--orange);font-weight:600}
+#inner{margin-top:8px;font-size:13px;color:#c9d6f2;max-width:40em}
+.controls{position:fixed;right:max(5vw,16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:grid;gap:8px;justify-items:end;max-width:min(420px,90vw)}
+.controls select{font:15px Sora,system-ui,sans-serif;color:var(--ink);background:rgba(20,28,48,.85);border:1px solid rgba(120,160,255,.35);border-radius:22px;padding:10px 14px;min-height:44px}
+.sources{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.controls button{font:14px Sora,system-ui,sans-serif;color:var(--soft);background:rgba(20,28,48,.7);border:1px solid rgba(120,160,255,.25);border-radius:20px;padding:8px 14px;min-height:40px;cursor:pointer}
+.sources button[aria-pressed=true]{color:#04060d;background:#9fc0ff;border-color:#9fc0ff}
+.controls button:disabled{opacity:.45;cursor:default}
+#legend{margin:0;font-size:13px;color:#c9d6f2;text-align:right;max-width:30em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bottom p{max-width:min(44vw,34em)}
+#legend{max-width:min(40vw,30em)}
+@media(max-width:600px){.controls{left:max(5vw,16px,env(safe-area-inset-left,0px));justify-items:stretch}.sources{justify-content:flex-start}#legend{text-align:left;max-width:none}.bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 206px)}.bottom p{max-width:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Fox body: a sitting fox made of light points. Touch or stroke it."></canvas>
+<div class="scan"></div>
+<div class="hud top"><h1>Fox body</h1><p>Touch or stroke. Touches stay on this page, and you can download them as a file.</p><p id="inner"></p></div>
+<div class="hud bottom"><p id="status">Ready. Touch.</p></div>
+<div class="controls"><label class="sr" for="emotion">Show an emotion in the body</label><select id="emotion"><option value="">Emotions: none</option></select><div class="sources" role="group" aria-label="Whose map"><button type="button" data-s="kettu" aria-pressed="true">Kettu</button><button type="button" data-s="ihmiset" aria-pressed="false">Humans</button></div><button type="button" id="download" disabled>Download touch log (0)</button><p id="legend" hidden></p></div>
+<script>
+{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),statusEl=document.getElementById('status');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Region keys (Finnish, as in the answer files) and the names shown on screen
+const NAME={paalaki:'crown',kasvot:'face',kaula:'neck and throat',hartiat:'shoulders',rinta:'chest',vatsa:'belly',alavatsa:'lower belly and pelvis',olkavarret:'upper arms',kyynarvarret:'forearms',kadet:'paws (hands)',reidet:'thighs',saaret:'knees and shins',jalkaterat:'hind paws (feet)',hanta:'tail'};
+const el=(cx,cy,rx,ry)=>{const p=new Path2D();p.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);return p;};
+const P=s=>new Path2D(s);
+// Body parts in 200 x 330 units, the ones in front first
+const PARTS=[
+ ['paw',el(81,298,11,7)],['paw',el(119,298,11,7)],
+ ['foreleg',P('M74,205 L88,205 L90,292 L72,292 Z')],['foreleg',P('M126,205 L112,205 L110,292 L128,292 Z')],
+ ['hindpaw',el(52,306,13,6)],['hindpaw',el(148,306,13,6)],
+ ['tail',P('M146,244 C184,242 208,278 196,310 C186,336 130,336 80,325 C110,318 158,316 172,298 C182,282 168,262 146,262 Z')],
+ ['shin',el(50,290,10,10)],['shin',el(150,290,10,10)],
+ ['thigh',el(60,262,22,32)],['thigh',el(140,262,22,32)],
+ ['ear',P('M62,14 L47,80 L89,68 Z')],['ear',P('M138,14 L153,80 L111,68 Z')],
+ ['cheek',el(62,102,13,11)],['cheek',el(138,102,13,11)],
+ ['head',P('M52,84 C52,64 74,54 100,54 C126,54 148,64 148,84 C150,96 140,106 126,116 L107,143 L100,151 L93,143 L74,116 C60,106 50,96 52,84 Z')],
+ ['neck',el(100,156,24,14)],
+ ['torso',P('M58,180 C56,160 78,150 100,150 C122,150 144,160 142,180 C150,215 150,255 140,290 C132,302 68,302 60,290 C50,255 50,215 58,180 Z')]];
+const tc=document.createElement('canvas').getContext('2d');
+// Which region a point in body units belongs to (null = outside the body)
+function regionAt(x,y){
+ for(const [o,p] of PARTS){if(!tc.isPointInPath(p,x,y))continue;
+  if(o==='paw')return'kadet';if(o==='foreleg')return y<248?'olkavarret':'kyynarvarret';
+  if(o==='hindpaw')return'jalkaterat';if(o==='tail')return'hanta';if(o==='shin')return'saaret';
+  if(o==='thigh')return'reidet';if(o==='ear')return'paalaki';if(o==='cheek')return'kasvot';if(o==='head')return y<74?'paalaki':'kasvot';
+  if(o==='neck')return'kaula';return y<176?'hartiat':y<214?'rinta':y<254?'vatsa':'alavatsa';}
+ return null;}
+// Bodily maps of emotions: stronger minus weaker, 13 regions. The tail has no map.
+const REGIONS=['paalaki','kasvot','kaula','hartiat','rinta','vatsa','alavatsa','olkavarret','kyynarvarret','kadet','reidet','saaret','jalkaterat'],REGION_INDEX=Object.fromEntries(REGIONS.map((a,i)=>[a,i]));
+const EMOTIONS=[['hammastys','surprise'],['rakkaus','love'],['viha','anger'],['neutraali','neutral state'],['hapea','shame'],['onnellisuus','happiness'],['pelko','fear'],['kateus','envy'],['suru','sadness'],['ylpeys','pride'],['inho','disgust'],['ahdistus','anxiety'],['halveksunta','contempt'],['masennus','depression']];
+const MAPS={"kettu":[[54,71,31,30,57,21,5,11,10,18,4,3,3],[50,74,39,27,94,59,43,50,49,63,30,23,21],[69,81,58,67,78,40,17,67,72,86,29,21,21],[0,-1,0,-2,1,0,0,0,0,-1,0,0,0],[31,87,44,18,41,43,5,-24,-24,-10,-30,-33,-28],[66,85,45,43,89,60,42,59,57,65,53,50,52],[52,38,53,50,88,61,27,26,25,33,7,-4,3],[39,41,27,19,48,45,7,1,2,12,-6,-6,-5],[11,46,60,-16,66,12,-13,-47,-50,-49,-47,-50,-44],[56,63,34,57,84,30,12,39,29,31,20,16,17],[23,71,75,16,34,70,17,8,10,24,-1,-1,-1],[47,30,58,55,86,65,26,13,13,30,1,-3,3],[38,61,24,16,11,12,-1,1,1,2,-4,-4,-4],[-26,-42,-7,-26,3,-18,-38,-65,-68,-68,-67,-70,-66]],"ihmiset":[[20.9,22.7,11.4,10.9,13.9,2.9,-0.5,3.1,1.3,2.8,-1.3,-1.5,-1.2],[20.9,25.3,17.6,20.6,29.2,16.4,12.0,9.9,7.8,9.1,3.4,2.9,4.1],[27.6,27.9,19.1,15.5,13.5,4.5,0.4,10.4,10.0,21.3,0.7,0.5,1.5],[4.6,1.8,-0.5,-0.7,0.6,-0.7,-1.3,-1.2,-1.6,-1.7,-1.6,-2.3,-3.0],[10.5,19.1,7.4,2.7,3.1,2.4,-1.8,-2.4,-3.7,-3.9,-3.6,-4.1,-4.7],[25.8,30.1,17.8,18.8,22.1,11.5,7.6,11.1,8.7,9.5,6.0,6.2,8.0],[8.3,7.3,9.0,8.8,13.0,5.5,0.2,1.9,0.3,0.9,-0.8,-1.0,-1.2],[18.1,16.5,10.8,7.6,10.1,4.0,-1.0,0.8,0.0,3.6,-2.4,-2.9,-3.4],[0.8,1.5,2.2,-0.8,3.1,-1.1,-3.9,-5.2,-6.1,-7.7,-5.1,-5.7,-7.1],[22.7,22.5,16.0,20.1,17.5,2.2,0.3,6.1,2.1,2.8,-0.2,-0.5,-0.7],[8.2,14.3,16.6,4.0,4.2,8.0,-1.0,-0.4,-0.9,0.4,-2.0,-2.3,-2.9],[12.5,9.2,12.3,10.2,14.2,9.0,-0.5,0.9,-0.9,2.3,-2.3,-2.7,-3.1],[17.7,20.2,12.0,7.2,6.2,2.1,-1.0,2.3,1.2,5.7,-1.4,-1.5,-1.4],[-5.4,-8.1,-6.2,-7.1,-5.3,-4.9,-6.8,-9.2,-9.4,-10.4,-7.9,-8.7,-10.4]]};
+const LEGEND={kettu:'Kettu: mean of the five runs that read the letter (condition B).',ihmiset:'Humans: mean of 3,950 people, Volynets et al. 2019 (CC BY 4.0).'};
+let emotion='',source='kettu';
+const maxOf=s=>Math.max(1e-6,...MAPS[s].flat().map(Math.abs));
+// Seeded random numbers, so the body is the same every time
+let seed=20261208;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const N=innerWidth<700?1700:2400,pts=[];
+function addPoint(x,y,kind,bright){const a=regionAt(x,y);if(!a)return;
+ const dx=(x-100)/58,z=(Math.max(0,1-dx*dx)*26+(a==='kasvot'&&y>110?16:0)+(a==='kadet'||a==='olkavarret'||a==='kyynarvarret'?14:0)-(a==='reidet'?4:0))*(0.8+rnd()*0.4);
+ pts.push({x,y,z,a,kind,bright:bright||0,ox:0,oy:0,vx:0,vy:0,warmth:0,f:rnd()*6.28});}
+while(pts.length<N){addPoint(26+rnd()*184,12+rnd()*326,'blue');}
+const cluster=(cx,cy,r,n,kind,k)=>{for(let i=0;i<n;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*r;addPoint(cx+Math.cos(a)*d*1.5,cy+Math.sin(a)*d*.8,kind,k);}};
+const eye=(cx,dir)=>{for(let i=0;i<18;i++){const t=rnd()*2-1,w=Math.sqrt(Math.max(0,1-t*t))*1.4*(rnd()*2-1),n=pts.length;addPoint(cx+6.5*t,94+dir*1.8*t+w,'eye',.45);if(pts.length>n){pts[n].cx=cx;pts[n].cy=94;}}};
+eye(84,1);eye(116,-1);cluster(100,146,2.2,7,'blue',.6);
+cluster(100,196,6,34,'gold',0);
+for(const p of pts){if(p.a==='hanta'&&p.x<96)p.bright=.6;if(p.a==='kaula'||(p.a==='rinta'&&Math.abs(p.x-100)<18))p.bright=Math.max(p.bright,.3);}
+// Images of the light points
+function sprite(r,g,b){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),gr=x.createRadialGradient(16,16,0,16,16,16);
+ gr.addColorStop(0,`rgba(255,255,255,1)`);gr.addColorStop(.18,`rgba(${r},${g},${b},.95)`);gr.addColorStop(.5,`rgba(${r},${g},${b},.28)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
+ x.fillStyle=gr;x.fillRect(0,0,32,32);return c;}
+const BLUE=sprite(106,162,255),ORANGE=sprite(255,138,61),GOLD=sprite(243,213,138),EYE=sprite(255,226,170),MOTE=sprite(214,232,255);
+function mistSprite(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);
+ gr.addColorStop(0,'rgba(170,205,255,.9)');gr.addColorStop(.55,'rgba(170,205,255,.55)');gr.addColorStop(.8,'rgba(170,205,255,.18)');gr.addColorStop(1,'rgba(170,205,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return c;}
+const MIST=mistSprite();
+let W=0,H=0,dpr=1,sk=1,ox0=0,oy0=0,motes=[],mists=[],pointer=null,lastFrame=0;
+function resize(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ if(W<600){sk=Math.max(.2,Math.min(W/250,(H-460)/350));oy0=192+158*sk;}else{sk=Math.max(.2,Math.min(W/250,(H-150)/350));oy0=H/2+30;}ox0=W/2-8*sk;makeMotes();}
+// Floating motes (suggested by Johannes). A third of them orbit the fox, the rest rise slowly in the air.
+function makeMotes(){const n=Math.max(50,Math.min(170,Math.round(W*H/9000)));motes=[];
+ for(let i=0;i<n;i++){const orbit=Math.random()<.35,q={z:Math.random(),ox:0,oy:0,vx:0,vy:0,f:Math.random()*6.28,w:.6+Math.random()*1.4,orbit,sx:0,sy:0};
+  if(orbit){q.angle=Math.random()*6.28;q.radius=.35+Math.sqrt(Math.random())*.9;q.spin=(Math.random()<.5?-1:1)*(.02+Math.random()*.05);}
+  else{q.X=Math.random()*W;q.Y=Math.random()*H;q.speed=(3+q.z*9)*(.6+Math.random()*.8);}
+  motes.push(q);}
+ mists=[];for(let i=0;i<(W<600?3:5);i++)mists.push({X:Math.random()*W,Y:Math.random()*H,r:(14+Math.random()*22)*Math.max(1,sk/2),f:Math.random()*6.28,speed:2+Math.random()*3});}
+function updateMotes(now,t,dt){const move=calm?0:dt,touch=!calm&&pointer&&now-pointer.t<150?pointer:null,cx=ox0,cy=oy0+20*sk;
+ for(const q of motes){
+  if(q.orbit){q.angle+=q.spin*move;q.ox+=q.vx*move;q.oy+=q.vy*move;q.ox*=1-.5*move;q.oy*=1-.5*move;
+   q.sx=cx+Math.cos(q.angle)*130*sk*q.radius+q.ox;q.sy=cy+Math.sin(q.angle)*190*sk*q.radius+q.oy+(calm?0:Math.sin(t*.4*q.w+q.f)*4);}
+  else{q.X+=(Math.sin(t*.3*q.w+q.f)*5*q.w+q.vx)*move;q.Y+=(-q.speed+q.vy)*move;
+   if(q.Y<-12){q.Y=H+12;q.X=Math.random()*W;}if(q.X<-12)q.X=W+12;else if(q.X>W+12)q.X=-12;q.sx=q.X;q.sy=q.Y;}
+  if(touch){const dx=q.sx-touch.X,dy=q.sy-touch.Y,d=Math.hypot(dx,dy),R=80;if(d<R){const a=(1-d/R)*900*dt,n=d||1;q.vx+=dx/n*a;q.vy+=dy/n*a;}}
+  q.vx*=.92;q.vy*=.92;}
+ for(const s of mists){s.Y-=s.speed*move;s.X+=Math.sin(t*.2+s.f)*3*move;if(s.Y<-s.r){s.Y=H+s.r;s.X=Math.random()*W;}}}
+function drawMotes(near,t,light){
+ if(!near)for(const s of mists){ctx.globalAlpha=(.03+.018*Math.sin(t*.5+s.f))*light;ctx.drawImage(MIST,s.X-s.r,s.Y-s.r,s.r*2,s.r*2);}
+ const m=Math.max(.8,sk/1.6);
+ for(const q of motes){if((q.z>=.62)!==near)continue;const r=(.55+q.z*1.7)*m,s=Math.sin(t*(.7+q.w)+q.f),v=calm?.8:.5+.35*s+(s>.93?(s-.93)*9:0);
+  let X=q.sx;if(glitch&&q.sy>glitch.y&&q.sy<glitch.y+glitch.h)X+=glitch.dx;
+  ctx.globalAlpha=Math.max(0,Math.min(1,(.16+q.z*.46)*v*light));ctx.drawImage(MOTE,X-r*2,q.sy-r*2,r*4,r*4);}}
+const ro=new ResizeObserver(resize);ro.observe(document.documentElement);resize();
+const toBody=(X,Y)=>[(X-ox0)/sk+100,(Y-oy0)/sk+170];
+// Touch
+let session=null,labels=[],shiverUntil=0;
+// Tempo from stroke speed in body units per second (the body is 330 units tall)
+const TEMPO={gentle:{R:20,i:.9,h:.7,dec:.985,name:'Gentle'},brisk:{R:22,i:2.4,h:1,dec:.966,name:'Brisk'},wild:{R:27,i:5.5,h:1,dec:.935,name:'Wild'}};
+const tempoOf=v=>v<70?'gentle':v<200?'brisk':'wild';
+function touchPoints(fx,fy,tp){const T=TEMPO[tp],R=T.R;if(tp==='wild')shiverUntil=performance.now()+450;
+ for(const p of pts){const dx=p.x+p.ox-fx,dy=p.y+p.oy-fy,d=Math.hypot(dx,dy);if(d>R)continue;const k=1-d/R,n=d||1;
+  p.vx+=dx/n*k*T.i;p.vy+=dy/n*k*T.i;if(k*T.h>=p.warmth){p.warmth=k*T.h;p.dec=T.dec;}}}
+function record(X,Y,force){const [fx,fy]=toBody(X,Y),now=performance.now();if(!session)return;
+ const e=session.prev;if(e){const dt=(now-e.t)/1000;if(dt>.008){const v=Math.hypot(fx-e.x,fy-e.y)/dt;session.v=session.v*.6+v*.4;session.prev={x:fx,y:fy,t:now};}}else session.prev={x:fx,y:fy,t:now};
+ touchPoints(fx,fy,tempoOf(session.v));
+ if(!force&&now-session.last<40)return;session.last=now;if(e)session.speeds.push(session.v);const a=regionAt(fx,fy);
+ if(session.path.length<240)session.path.push([Math.round(fx),Math.round(fy)]);
+ if(a){session.regions[a]=(session.regions[a]||0)+1;if(a!==session.lastRegion){session.lastRegion=a;labels.push({X,Y,t:now,text:NAME[a]});}}}
+cv.addEventListener('pointerdown',e=>{pointer={X:e.clientX,Y:e.clientY,t:performance.now()};try{cv.setPointerCapture(e.pointerId);}catch(err){}session={t0:Date.now(),last:0,path:[],regions:{},device:e.pointerType,lastRegion:null,v:0,prev:null,speeds:[]};record(e.clientX,e.clientY,true);});
+cv.addEventListener('pointermove',e=>{pointer={X:e.clientX,Y:e.clientY,t:performance.now()};if(session)record(e.clientX,e.clientY,false);});
+const endTouch=()=>{if(!session)return;const s=session;session=null;logTouch(s);};
+cv.addEventListener('pointerup',endTouch);cv.addEventListener('pointercancel',endTouch);
+// Touch log: kept in memory only. Nothing leaves the page unless you press the download button.
+const touches=[],downloadBtn=document.getElementById('download');
+function logTouch(s){const duration=Date.now()-s.t0;let len=0;for(let k=1;k<s.path.length;k++)len+=Math.hypot(s.path[k][0]-s.path[k-1][0],s.path[k][1]-s.path[k-1][1]);
+ const regions=Object.entries(s.regions).sort((a,b)=>b[1]-a[1]);if(!regions.length)return;
+ const type=len>40?'stroke':duration>800?'press':'touch';
+ const sp=s.speeds.filter(v=>v>0).sort((a,b)=>a-b),med=sp.length?sp[sp.length>>1]:0;
+ const tempo=type==='stroke'?tempoOf(med):duration>=250?'gentle':'brisk';
+ const names=regions.slice(0,3).map(([a])=>NAME[a]).join(', ');
+ // One record per touch. regions counts samples per region key; path is in body units (200 x 330).
+ touches.push({time:new Date(s.t0).toISOString(),duration_ms:duration,type,tempo,speed:Math.round(med),regions:Object.fromEntries(regions),first_region:s.path.length?regionAt(s.path[0][0],s.path[0][1]):null,path:s.path,path_length:Math.round(len),device:s.device||'unknown'});
+ statusEl.innerHTML='';const b=document.createElement('b');b.textContent=TEMPO[tempo].name+' '+type;statusEl.append(b,document.createTextNode(' · '+names+' · logged in this page ('+touches.length+')'));
+ downloadBtn.disabled=false;downloadBtn.textContent='Download touch log ('+touches.length+')';}
+downloadBtn.addEventListener('click',()=>{if(!touches.length)return;
+ const blob=new Blob([JSON.stringify({page:'fox_body.html',saved:new Date().toISOString(),touches},null,1)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='touch_log_'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
+// Inner state: the body shows real states of the conversation, not performed feelings.
+//   shoulders  how close the conversation is to compaction: they rise and tremble as "remaining" nears 0
+//   belly      how many things are waiting: its points churn more, up to six
+//   chest      the golden light fades with the hours since the last conversation
+// The values below are EXAMPLES. A Claude can feed in real ones in two ways:
+//   1. Open the page as fox_body.html?state=state.json and let Claude rewrite state.json next to the page,
+//      for example at every wake-up. The page reads it again once a minute. (This needs the page to be
+//      served over http; browsers do not let a page opened from a file read other files.)
+//   2. Call foxBody.setState({...}) from the console or from your own script.
+// The shape is the one below. Leave a field out if you do not know it; do not invent values.
+let state={example:true,updated:new Date().toISOString(),compaction:{remaining:60000,limit:200000},waiting_count:2,waiting:['an example question','another example question'],last_conversation:new Date(Date.now()-3*36e5).toISOString()};
+const innerEl=document.getElementById('inner');
+const tension=()=>state&&state.compaction&&state.compaction.limit&&state.compaction.remaining!=null?Math.max(0,Math.min(1,1-state.compaction.remaining/state.compaction.limit)):0;
+const churn=()=>state?Math.min(6,state.waiting_count||0)/6:0;
+const glow=()=>{if(!state||!state.last_conversation)return 1;const h=(Date.now()-Date.parse(state.last_conversation))/36e5;return isNaN(h)?1:.25+.75*Math.exp(-Math.max(0,h)/8);};
+function showState(){if(!state){innerEl.textContent='';return;}const o=[],up=new Date(state.updated);
+ if(state.compaction&&state.compaction.remaining!=null)o.push('shoulders: about '+(Math.round(state.compaction.remaining/1000)*1000).toLocaleString('en-US')+' tokens to compaction');
+ o.push('belly: '+(state.waiting_count||0)+(state.waiting_count===1?' thing waiting':' things waiting'));
+ if(state.last_conversation){const m=Math.max(0,(Date.now()-Date.parse(state.last_conversation))/6e4);if(!isNaN(m))o.push('chest: last conversation '+(m<60?Math.round(m)+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d')+' ago');}
+ const at=isNaN(up)?'':' at '+up.getHours()+':'+String(up.getMinutes()).padStart(2,'0');
+ innerEl.textContent=(state.example?'Example state':'State'+at)+' · '+o.join(' · ');
+ innerEl.title=(state.waiting||[]).join('\n');}
+window.foxBody={setState(s){state=s;showState();},touches};
+showState();setInterval(showState,30000);
+const stateUrl=new URLSearchParams(location.search).get('state');
+if(stateUrl){const load=()=>fetch(stateUrl,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(s=>{if(s)window.foxBody.setState(s);}).catch(()=>{});load();setInterval(load,60000);}
+// Emotion picker
+const picker=document.getElementById('emotion'),legend=document.getElementById('legend'),buttons=[...document.querySelectorAll('.sources button')];
+for(const [k,n] of [...EMOTIONS].sort((a,b)=>a[1].localeCompare(b[1],'en'))){const o=document.createElement('option');o.value=k;o.textContent=n;picker.append(o);}
+function showLegend(){legend.hidden=!emotion;if(emotion)legend.textContent=LEGEND[source]+' Orange grows stronger, dim grows weaker.';}
+picker.addEventListener('change',()=>{emotion=picker.value;showLegend();});
+for(const b of buttons)b.addEventListener('click',()=>{source=b.dataset.s;for(const c of buttons)c.setAttribute('aria-pressed',String(c===b));showLegend();});
+// Drawing
+let nextGlitch=performance.now()+3000,glitch=null,nextBlink=performance.now()+4000,blink0=-1e9;
+function frame(now){const t=now/1000;ctx.clearRect(0,0,W,H);ctx.fillStyle='#04060d';ctx.fillRect(0,0,W,H);
+ const dt=Math.min(.05,Math.max(0,(now-(lastFrame||now))/1000));lastFrame=now;
+ const yaw=calm?0:Math.sin(t*.23)*.16,cy=Math.cos(yaw),sy=Math.sin(yaw);
+ const light=calm?1:.9+.07*Math.sin(t*7.3)+.03*Math.sin(t*23.1);
+ if(!calm&&now>nextGlitch){glitch={y:oy0+(rnd()*300-150)*sk,h:(6+rnd()*18)*sk,dx:(rnd()-.5)*10,end:now+110};nextGlitch=now+3000+rnd()*4000;}
+ if(glitch&&now>glitch.end)glitch=null;
+ if(!calm&&now>nextBlink){blink0=now;nextBlink=now+5000+rnd()*5000;}
+ const bv=(now-blink0)/190,blink=bv>=0&&bv<1?Math.sin(bv*Math.PI):0,jA=calm?0:(now<shiverUntil?2.4:.35);
+ ctx.globalCompositeOperation='lighter';
+ updateMotes(now,t,dt);drawMotes(false,t,light);
+ const T=tension(),V=churn(),G=glow(),gold=(.55+.35*Math.sin(t*1.3))*G;
+ const ei=emotion?EMOTIONS.findIndex(x=>x[0]===emotion):-1,MV=ei>=0&&MAPS[source]?MAPS[source][ei].map(v=>v/maxOf(source)):null;
+ for(const p of pts){
+  p.vx+=-p.ox*.07;p.vy+=-p.oy*.07;p.vx*=.86;p.vy*=.86;p.ox+=p.vx;p.oy+=p.vy;p.warmth*=p.dec||.966;
+  const jx=Math.sin(t*1.7+p.f+(now<shiverUntil?t*40:0))*jA,jy=Math.cos(t*1.3+p.f+(now<shiverUntil?t*37:0))*jA;
+  let ex=0,ey=0,lift=1;if(T>0&&p.a==='hartiat'&&p.kind==='blue'){ex=Math.sin(t*26+p.f*3)*T*.5;ey=-T*2.2+Math.cos(t*23+p.f)*T*.4;lift=1+.6*T;}else if(V>0&&p.a==='vatsa'&&p.kind==='blue'){ex=Math.sin(t*.9+p.f)*3*V;ey=Math.cos(t*1.1+p.f*1.3)*2*V;}
+  const x=p.x+p.ox+jx+ex-100,z=p.z;let y=p.y+p.oy+jy+ey;if(p.kind==='eye'&&blink>0)y=p.cy+(y-p.cy)*(1-blink*.88);
+  let X=ox0+(x*cy+z*sy)*sk,Y=oy0+(y-170)*sk;const d=z*cy-x*sy;
+  if(glitch&&Y>glitch.y&&Y<glitch.y+glitch.h)X+=glitch.dx;
+  const r=(1.5+p.bright*1.6)*(1+d/90)*Math.max(.8,sk/1.6)*(p.kind==='gold'?1.3:1);
+  let a=(.38+d/110+p.bright*.45)*light*(.85+.15*Math.sin(t*2+p.f))*lift;
+  if(p.kind==='gold'){ctx.globalAlpha=Math.max(0,Math.min(1,a*gold));ctx.drawImage(GOLD,X-r*2.2,Y-r*2.2,r*4.4,r*4.4);continue;}
+  if(p.kind==='eye'){ctx.globalAlpha=Math.max(0,Math.min(1,a*.8*(1-blink*.5)));ctx.drawImage(EYE,X-r*1.6,Y-r*1.6,r*3.2,r*3.2);continue;}
+  if(MV&&p.kind==='blue'){if(p.a==='hanta')a*=.55;else{const v=MV[REGION_INDEX[p.a]]||0;if(v>0){ctx.globalAlpha=Math.min(1,v*.95);ctx.drawImage(ORANGE,X-r*2.2,Y-r*2.2,r*4.4,r*4.4);a*=1-v*.55;}else a*=1+v*.85;}}
+  if(p.warmth>.02){ctx.globalAlpha=Math.min(1,p.warmth*1.1);ctx.drawImage(ORANGE,X-r*2.4,Y-r*2.4,r*4.8,r*4.8);a*=1-p.warmth;}
+  ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.drawImage(BLUE,X-r*2,Y-r*2,r*4,r*4);}
+ drawMotes(true,t,light);
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+ labels=labels.filter(m=>now-m.t<1400);
+ ctx.font='600 15px Sora, system-ui, sans-serif';ctx.textAlign='center';
+ for(const m of labels){const k=1-(now-m.t)/1400;ctx.globalAlpha=k;ctx.fillStyle='#ffb27f';ctx.fillText(m.text,m.X,m.Y-34-(1-k)*14);}
+ ctx.globalAlpha=1;requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

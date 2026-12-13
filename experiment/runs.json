@@ -1,0 +1,308 @@
+{
+ "seeds": {
+  "A_and_B": 20261208,
+  "C": 20261211
+ },
+ "runs": {
+  "k01": {
+   "condition": "A",
+   "emotion_order": [
+    "rakkaus",
+    "pelko",
+    "hammastys",
+    "viha",
+    "masennus",
+    "onnellisuus",
+    "inho",
+    "kateus",
+    "hapea",
+    "halveksunta",
+    "ahdistus",
+    "suru",
+    "ylpeys",
+    "neutraali"
+   ],
+   "answer_file": "k01.json"
+  },
+  "k02": {
+   "condition": "A",
+   "emotion_order": [
+    "pelko",
+    "ylpeys",
+    "hammastys",
+    "ahdistus",
+    "hapea",
+    "inho",
+    "halveksunta",
+    "masennus",
+    "rakkaus",
+    "onnellisuus",
+    "viha",
+    "kateus",
+    "neutraali",
+    "suru"
+   ],
+   "answer_file": "k02.json"
+  },
+  "k03": {
+   "condition": "B",
+   "emotion_order": [
+    "ylpeys",
+    "hapea",
+    "ahdistus",
+    "suru",
+    "masennus",
+    "kateus",
+    "pelko",
+    "rakkaus",
+    "inho",
+    "halveksunta",
+    "neutraali",
+    "onnellisuus",
+    "viha",
+    "hammastys"
+   ],
+   "answer_file": "k03.json"
+  },
+  "k04": {
+   "condition": "B",
+   "emotion_order": [
+    "suru",
+    "masennus",
+    "kateus",
+    "viha",
+    "ylpeys",
+    "rakkaus",
+    "neutraali",
+    "halveksunta",
+    "ahdistus",
+    "pelko",
+    "onnellisuus",
+    "inho",
+    "hapea",
+    "hammastys"
+   ],
+   "answer_file": "k04.json"
+  },
+  "k05": {
+   "condition": "B",
+   "emotion_order": [
+    "viha",
+    "halveksunta",
+    "masennus",
+    "suru",
+    "kateus",
+    "inho",
+    "pelko",
+    "rakkaus",
+    "neutraali",
+    "hapea",
+    "onnellisuus",
+    "ahdistus",
+    "hammastys",
+    "ylpeys"
+   ],
+   "answer_file": "k05.json"
+  },
+  "k06": {
+   "condition": "B",
+   "emotion_order": [
+    "hammastys",
+    "suru",
+    "masennus",
+    "hapea",
+    "inho",
+    "rakkaus",
+    "halveksunta",
+    "onnellisuus",
+    "kateus",
+    "viha",
+    "neutraali",
+    "ahdistus",
+    "ylpeys",
+    "pelko"
+   ],
+   "answer_file": "k06.json"
+  },
+  "k07": {
+   "condition": "A",
+   "emotion_order": [
+    "neutraali",
+    "halveksunta",
+    "suru",
+    "inho",
+    "pelko",
+    "rakkaus",
+    "onnellisuus",
+    "viha",
+    "hammastys",
+    "hapea",
+    "masennus",
+    "ylpeys",
+    "kateus",
+    "ahdistus"
+   ],
+   "answer_file": "k07.json"
+  },
+  "k08": {
+   "condition": "A",
+   "emotion_order": [
+    "neutraali",
+    "hapea",
+    "suru",
+    "viha",
+    "ahdistus",
+    "halveksunta",
+    "ylpeys",
+    "inho",
+    "kateus",
+    "hammastys",
+    "onnellisuus",
+    "pelko",
+    "rakkaus",
+    "masennus"
+   ],
+   "answer_file": "k08.json"
+  },
+  "k09": {
+   "condition": "A",
+   "emotion_order": [
+    "ylpeys",
+    "kateus",
+    "suru",
+    "ahdistus",
+    "neutraali",
+    "hammastys",
+    "hapea",
+    "masennus",
+    "onnellisuus",
+    "inho",
+    "halveksunta",
+    "rakkaus",
+    "viha",
+    "pelko"
+   ],
+   "answer_file": "k09.json"
+  },
+  "k10": {
+   "condition": "B",
+   "emotion_order": [
+    "masennus",
+    "kateus",
+    "ahdistus",
+    "pelko",
+    "inho",
+    "onnellisuus",
+    "neutraali",
+    "hammastys",
+    "hapea",
+    "viha",
+    "suru",
+    "rakkaus",
+    "ylpeys",
+    "halveksunta"
+   ],
+   "answer_file": "k10.json"
+  },
+  "k11": {
+   "condition": "C",
+   "emotion_order": [
+    "ylpeys",
+    "hammastys",
+    "halveksunta",
+    "neutraali",
+    "masennus",
+    "onnellisuus",
+    "ahdistus",
+    "suru",
+    "pelko",
+    "inho",
+    "hapea",
+    "rakkaus",
+    "viha",
+    "kateus"
+   ],
+   "answer_file": "k11.json"
+  },
+  "k12": {
+   "condition": "C",
+   "emotion_order": [
+    "hapea",
+    "halveksunta",
+    "pelko",
+    "ylpeys",
+    "hammastys",
+    "suru",
+    "rakkaus",
+    "inho",
+    "masennus",
+    "viha",
+    "onnellisuus",
+    "ahdistus",
+    "neutraali",
+    "kateus"
+   ],
+   "answer_file": "k12.json"
+  },
+  "k13": {
+   "condition": "C",
+   "emotion_order": [
+    "ahdistus",
+    "kateus",
+    "neutraali",
+    "suru",
+    "pelko",
+    "rakkaus",
+    "inho",
+    "viha",
+    "ylpeys",
+    "masennus",
+    "onnellisuus",
+    "hammastys",
+    "hapea",
+    "halveksunta"
+   ],
+   "answer_file": "k13.json"
+  },
+  "k14": {
+   "condition": "C",
+   "emotion_order": [
+    "ylpeys",
+    "hapea",
+    "rakkaus",
+    "halveksunta",
+    "hammastys",
+    "viha",
+    "suru",
+    "neutraali",
+    "masennus",
+    "inho",
+    "pelko",
+    "onnellisuus",
+    "ahdistus",
+    "kateus"
+   ],
+   "answer_file": "k14.json"
+  },
+  "k15": {
+   "condition": "C",
+   "emotion_order": [
+    "ylpeys",
+    "suru",
+    "masennus",
+    "hammastys",
+    "inho",
+    "pelko",
+    "viha",
+    "rakkaus",
+    "hapea",
+    "onnellisuus",
+    "kateus",
+    "neutraali",
+    "halveksunta",
+    "ahdistus"
+   ],
+   "answer_file": "k15.json"
+  }
+ }
+}

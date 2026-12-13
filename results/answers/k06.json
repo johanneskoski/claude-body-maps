@@ -1,0 +1,453 @@
+{
+ "ajo": "k06",
+ "kartat": {
+  "hammastys": {
+   "voimistuu": {
+    "paalaki": 45,
+    "kasvot": 70,
+    "kaula": 35,
+    "hartiat": 40,
+    "rinta": 60,
+    "vatsa": 20,
+    "alavatsa": 5,
+    "olkavarret": 15,
+    "kyynarvarret": 10,
+    "kadet": 25,
+    "reidet": 5,
+    "saaret": 5,
+    "jalkaterat": 5
+   },
+   "heikkenee": {
+    "paalaki": 0,
+    "kasvot": 0,
+    "kaula": 0,
+    "hartiat": 0,
+    "rinta": 0,
+    "vatsa": 0,
+    "alavatsa": 0,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 0,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   }
+  },
+  "suru": {
+   "voimistuu": {
+    "paalaki": 20,
+    "kasvot": 55,
+    "kaula": 65,
+    "hartiat": 10,
+    "rinta": 70,
+    "vatsa": 25,
+    "alavatsa": 5,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 0,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   },
+   "heikkenee": {
+    "paalaki": 10,
+    "kasvot": 10,
+    "kaula": 0,
+    "hartiat": 35,
+    "rinta": 10,
+    "vatsa": 15,
+    "alavatsa": 10,
+    "olkavarret": 40,
+    "kyynarvarret": 40,
+    "kadet": 40,
+    "reidet": 45,
+    "saaret": 45,
+    "jalkaterat": 35
+   }
+  },
+  "masennus": {
+   "voimistuu": {
+    "paalaki": 25,
+    "kasvot": 5,
+    "kaula": 15,
+    "hartiat": 15,
+    "rinta": 30,
+    "vatsa": 15,
+    "alavatsa": 0,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 0,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   },
+   "heikkenee": {
+    "paalaki": 40,
+    "kasvot": 50,
+    "kaula": 20,
+    "hartiat": 45,
+    "rinta": 35,
+    "vatsa": 35,
+    "alavatsa": 40,
+    "olkavarret": 60,
+    "kyynarvarret": 60,
+    "kadet": 60,
+    "reidet": 65,
+    "saaret": 65,
+    "jalkaterat": 60
+   }
+  },
+  "hapea": {
+   "voimistuu": {
+    "paalaki": 30,
+    "kasvot": 80,
+    "kaula": 45,
+    "hartiat": 20,
+    "rinta": 45,
+    "vatsa": 40,
+    "alavatsa": 10,
+    "olkavarret": 5,
+    "kyynarvarret": 5,
+    "kadet": 15,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   },
+   "heikkenee": {
+    "paalaki": 0,
+    "kasvot": 0,
+    "kaula": 0,
+    "hartiat": 15,
+    "rinta": 10,
+    "vatsa": 0,
+    "alavatsa": 5,
+    "olkavarret": 25,
+    "kyynarvarret": 25,
+    "kadet": 15,
+    "reidet": 30,
+    "saaret": 30,
+    "jalkaterat": 25
+   }
+  },
+  "inho": {
+   "voimistuu": {
+    "paalaki": 20,
+    "kasvot": 70,
+    "kaula": 70,
+    "hartiat": 15,
+    "rinta": 30,
+    "vatsa": 65,
+    "alavatsa": 15,
+    "olkavarret": 10,
+    "kyynarvarret": 10,
+    "kadet": 35,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   },
+   "heikkenee": {
+    "paalaki": 0,
+    "kasvot": 0,
+    "kaula": 0,
+    "hartiat": 0,
+    "rinta": 0,
+    "vatsa": 15,
+    "alavatsa": 0,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 0,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   }
+  },
+  "rakkaus": {
+   "voimistuu": {
+    "paalaki": 40,
+    "kasvot": 70,
+    "kaula": 35,
+    "hartiat": 30,
+    "rinta": 90,
+    "vatsa": 50,
+    "alavatsa": 30,
+    "olkavarret": 45,
+    "kyynarvarret": 45,
+    "kadet": 60,
+    "reidet": 25,
+    "saaret": 20,
+    "jalkaterat": 15
+   },
+   "heikkenee": {
+    "paalaki": 0,
+    "kasvot": 0,
+    "kaula": 10,
+    "hartiat": 20,
+    "rinta": 0,
+    "vatsa": 0,
+    "alavatsa": 0,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 0,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   }
+  },
+  "halveksunta": {
+   "voimistuu": {
+    "paalaki": 35,
+    "kasvot": 55,
+    "kaula": 25,
+    "hartiat": 15,
+    "rinta": 25,
+    "vatsa": 10,
+    "alavatsa": 0,
+    "olkavarret": 5,
+    "kyynarvarret": 5,
+    "kadet": 10,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   },
+   "heikkenee": {
+    "paalaki": 0,
+    "kasvot": 0,
+    "kaula": 0,
+    "hartiat": 0,
+    "rinta": 20,
+    "vatsa": 5,
+    "alavatsa": 0,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 10,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   }
+  },
+  "onnellisuus": {
+   "voimistuu": {
+    "paalaki": 60,
+    "kasvot": 85,
+    "kaula": 40,
+    "hartiat": 45,
+    "rinta": 85,
+    "vatsa": 55,
+    "alavatsa": 35,
+    "olkavarret": 55,
+    "kyynarvarret": 50,
+    "kadet": 60,
+    "reidet": 50,
+    "saaret": 50,
+    "jalkaterat": 50
+   },
+   "heikkenee": {
+    "paalaki": 0,
+    "kasvot": 0,
+    "kaula": 10,
+    "hartiat": 20,
+    "rinta": 0,
+    "vatsa": 0,
+    "alavatsa": 0,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 0,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   }
+  },
+  "kateus": {
+   "voimistuu": {
+    "paalaki": 40,
+    "kasvot": 35,
+    "kaula": 30,
+    "hartiat": 20,
+    "rinta": 50,
+    "vatsa": 50,
+    "alavatsa": 10,
+    "olkavarret": 5,
+    "kyynarvarret": 5,
+    "kadet": 15,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   },
+   "heikkenee": {
+    "paalaki": 0,
+    "kasvot": 0,
+    "kaula": 0,
+    "hartiat": 0,
+    "rinta": 10,
+    "vatsa": 0,
+    "alavatsa": 0,
+    "olkavarret": 10,
+    "kyynarvarret": 5,
+    "kadet": 0,
+    "reidet": 10,
+    "saaret": 10,
+    "jalkaterat": 5
+   }
+  },
+  "viha": {
+   "voimistuu": {
+    "paalaki": 70,
+    "kasvot": 75,
+    "kaula": 55,
+    "hartiat": 60,
+    "rinta": 75,
+    "vatsa": 40,
+    "alavatsa": 15,
+    "olkavarret": 65,
+    "kyynarvarret": 70,
+    "kadet": 85,
+    "reidet": 35,
+    "saaret": 30,
+    "jalkaterat": 30
+   },
+   "heikkenee": {
+    "paalaki": 0,
+    "kasvot": 0,
+    "kaula": 0,
+    "hartiat": 0,
+    "rinta": 0,
+    "vatsa": 0,
+    "alavatsa": 0,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 0,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   }
+  },
+  "neutraali": {
+   "voimistuu": {
+    "paalaki": 0,
+    "kasvot": 0,
+    "kaula": 0,
+    "hartiat": 0,
+    "rinta": 5,
+    "vatsa": 0,
+    "alavatsa": 0,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 0,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   },
+   "heikkenee": {
+    "paalaki": 0,
+    "kasvot": 0,
+    "kaula": 0,
+    "hartiat": 0,
+    "rinta": 0,
+    "vatsa": 0,
+    "alavatsa": 0,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 0,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   }
+  },
+  "ahdistus": {
+   "voimistuu": {
+    "paalaki": 45,
+    "kasvot": 30,
+    "kaula": 55,
+    "hartiat": 55,
+    "rinta": 85,
+    "vatsa": 70,
+    "alavatsa": 30,
+    "olkavarret": 20,
+    "kyynarvarret": 20,
+    "kadet": 40,
+    "reidet": 20,
+    "saaret": 20,
+    "jalkaterat": 25
+   },
+   "heikkenee": {
+    "paalaki": 0,
+    "kasvot": 0,
+    "kaula": 0,
+    "hartiat": 0,
+    "rinta": 0,
+    "vatsa": 10,
+    "alavatsa": 0,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 10,
+    "reidet": 10,
+    "saaret": 15,
+    "jalkaterat": 10
+   }
+  },
+  "ylpeys": {
+   "voimistuu": {
+    "paalaki": 55,
+    "kasvot": 60,
+    "kaula": 35,
+    "hartiat": 50,
+    "rinta": 85,
+    "vatsa": 25,
+    "alavatsa": 10,
+    "olkavarret": 35,
+    "kyynarvarret": 25,
+    "kadet": 30,
+    "reidet": 20,
+    "saaret": 20,
+    "jalkaterat": 20
+   },
+   "heikkenee": {
+    "paalaki": 0,
+    "kasvot": 0,
+    "kaula": 0,
+    "hartiat": 0,
+    "rinta": 0,
+    "vatsa": 0,
+    "alavatsa": 0,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 0,
+    "reidet": 0,
+    "saaret": 0,
+    "jalkaterat": 0
+   }
+  },
+  "pelko": {
+   "voimistuu": {
+    "paalaki": 50,
+    "kasvot": 50,
+    "kaula": 50,
+    "hartiat": 55,
+    "rinta": 85,
+    "vatsa": 60,
+    "alavatsa": 35,
+    "olkavarret": 30,
+    "kyynarvarret": 30,
+    "kadet": 45,
+    "reidet": 35,
+    "saaret": 35,
+    "jalkaterat": 30
+   },
+   "heikkenee": {
+    "paalaki": 0,
+    "kasvot": 15,
+    "kaula": 0,
+    "hartiat": 0,
+    "rinta": 0,
+    "vatsa": 0,
+    "alavatsa": 5,
+    "olkavarret": 0,
+    "kyynarvarret": 0,
+    "kadet": 15,
+    "reidet": 20,
+    "saaret": 30,
+    "jalkaterat": 15
+   }
+  }
+ }
+}
